@@ -31,7 +31,8 @@ def bind(window):
 def main():
     api = Api()
     window = webview.create_window("Kindle Manager", url=str(UI), js_api=api,
-                                   width=920, height=760, min_size=(640, 520))
+                                   width=920, height=760, min_size=(640, 520),
+                                   background_color="#161615")  # évite un flash blanc à l'ouverture
     api._window = window
     webview.start(bind, window)
 

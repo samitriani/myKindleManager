@@ -4,8 +4,7 @@
 <meta charset="utf-8">
 <title>Kindle Manager</title>
 <style>
-:root{--bg:#f4f3ef;--surface:#fff;--text:#1f1e1c;--text2:#64625c;--muted:#8a877f;--border:rgba(0,0,0,.1);--border2:rgba(0,0,0,.22);--hover:rgba(0,0,0,.05);--sel:rgba(0,0,0,.09);--neutral:rgba(0,0,0,.05);--accent:#2f6fbd;--ok:#2e7d32;--danger:#c0392b;--warn-bg:#fdf3dc;--warn:#7a5200}
-@media (prefers-color-scheme:dark){:root{--bg:#1a1a19;--surface:#232322;--text:#ecebe7;--text2:#a7a59e;--muted:#85837c;--border:rgba(255,255,255,.09);--border2:rgba(255,255,255,.22);--hover:rgba(255,255,255,.06);--sel:rgba(255,255,255,.12);--neutral:rgba(255,255,255,.07);--accent:#6ea8ef;--ok:#7cc47f;--danger:#f08070;--warn-bg:#3a2f14;--warn:#f0c66a}}
+:root{color-scheme:dark;--bg:#161615;--surface:#21211f;--text:#ecebe7;--text2:#a7a59e;--muted:#85837c;--border:rgba(255,255,255,.09);--border2:rgba(255,255,255,.22);--hover:rgba(255,255,255,.06);--sel:rgba(255,255,255,.12);--neutral:rgba(255,255,255,.07);--accent:#6ea8ef;--ok:#7cc47f;--danger:#f08070;--warn-bg:#3a2f14;--warn:#f0c66a}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 "Segoe UI",system-ui,sans-serif}
 .app{max-width:980px;margin:0 auto;padding:16px}
@@ -95,7 +94,7 @@ svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stro
 </div>
 
 <script>
-const COLORS=[['#EEEDFE','#3C3489'],['#E1F5EE','#085041'],['#FAECE7','#712B13'],['#FBEAF0','#72243E'],['#E6F1FB','#0C447C'],['#FAEEDA','#633806']];
+const COLORS=[['#3C3489','#CECBF6'],['#085041','#9FE1CB'],['#712B13','#F5C4B3'],['#72243E','#F4C0D1'],['#0C447C','#B5D4F4'],['#633806','#FAC775']];
 const HINTS={books:"Supprimer un livre retire aussi sa position de lecture et ses notes. Tout part dans la corbeille sur ton PC.",
  dict:"Lecture seule : les dictionnaires sont protégés.",
  clean:"Notes et positions de lecture dont le livre n'est plus sur la Kindle. Les nettoyer libère de la place.",
