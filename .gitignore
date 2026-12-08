@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+build/
+dist/
+*.spec
+# jamais de livres ni de sauvegardes de Kindle dans le dépôt
+*.kfx
+*.azw
+*.azw3
+*.mobi
+*.epub
+*.sdr/
+sauvegardes/

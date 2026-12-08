@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Kindle Manager</title>
+<style>
+:root{--bg:#f4f3ef;--surface:#fff;--text:#1f1e1c;--text2:#64625c;--muted:#8a877f;--border:rgba(0,0,0,.1);--border2:rgba(0,0,0,.22);--hover:rgba(0,0,0,.05);--sel:rgba(0,0,0,.09);--neutral:rgba(0,0,0,.05);--accent:#2f6fbd;--ok:#2e7d32;--danger:#c0392b;--warn-bg:#fdf3dc;--warn:#7a5200}
+@media (prefers-color-scheme:dark){:root{--bg:#1a1a19;--surface:#232322;--text:#ecebe7;--text2:#a7a59e;--muted:#85837c;--border:rgba(255,255,255,.09);--border2:rgba(255,255,255,.22);--hover:rgba(255,255,255,.06);--sel:rgba(255,255,255,.12);--neutral:rgba(255,255,255,.07);--accent:#6ea8ef;--ok:#7cc47f;--danger:#f08070;--warn-bg:#3a2f14;--warn:#f0c66a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 "Segoe UI",system-ui,sans-serif}
+.app{max-width:980px;margin:0 auto;padding:16px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+button{font:inherit;color:var(--text);background:transparent;border:1px solid var(--border2);border-radius:8px;padding:6px 12px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+button:hover{background:var(--hover)}
+input{font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--border2);border-radius:8px;padding:6px 10px}
+svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.head{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--border)}
+.dev-ico{width:40px;height:40px;border-radius:8px;background:var(--neutral);display:flex;align-items:center;justify-content:center}
+.chips{display:flex;gap:8px;padding:12px 16px;flex-wrap:wrap;align-items:center}
+.chip{font-size:13px;color:var(--text2);border-color:var(--border)}
+.chip.on{background:var(--sel);color:var(--text);border-color:var(--border2)}
+.drop{margin:0 16px 12px;border:1.5px dashed var(--border2);border-radius:8px;padding:14px;text-align:center;font-size:13px;color:var(--text2);cursor:pointer}
+.drop.over{border-color:var(--accent);color:var(--accent)}
+.hint{padding:0 16px 8px;font-size:12px;color:var(--muted)}
+.row{display:flex;align-items:center;gap:12px;padding:9px 16px;border-top:1px solid var(--border)}
+.row:hover{background:var(--hover)}
+.cover{width:34px;height:46px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;flex-shrink:0}
+.t{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.a{font-size:12px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.badge{font-size:11px;padding:2px 6px;border-radius:4px;background:var(--neutral);color:var(--text2);white-space:nowrap}
+.size{font-size:12px;color:var(--muted);width:62px;text-align:right;flex-shrink:0}
+.ico{border:none;padding:6px;color:var(--text2)}
+.ico:hover{color:var(--text)}
+.toast{display:none;margin:12px 16px;padding:10px 12px;border-radius:8px;background:var(--neutral);font-size:13px;align-items:center;gap:8px}
+.toast.err{background:var(--warn-bg);color:var(--warn)}
+.empty{padding:28px 16px;text-align:center;color:var(--text2);border-top:1px solid var(--border);font-size:13px}
+.off{padding:60px 20px;text-align:center;color:var(--text2)}
+.bar{height:6px;background:var(--neutral);border-radius:3px;overflow:hidden}
+.bar>div{height:100%;background:var(--accent);width:0}
+</style>
+</head>
+<body>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+ <symbol id="i-device" viewBox="0 0 24 24"><rect x="5" y="2.5" width="14" height="19" rx="2"/><path d="M10 18h4"/></symbol>
+ <symbol id="i-upload" viewBox="0 0 24 24"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2M7 9l5-5 5 5M12 4v12"/></symbol>
+ <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></symbol>
+ <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol>
+ <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+ <symbol id="i-eject" viewBox="0 0 24 24"><path d="M5 14h14L12 5zM5 19h14"/></symbol>
+ <symbol id="i-notes" viewBox="0 0 24 24"><path d="M5 4h14v16H5zM9 8h6M9 12h6M9 16h4"/></symbol>
+ <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></symbol>
+ <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M7 3h10v18l-5-4-5 4z"/></symbol>
+</svg>
+
+<div class="app">
+ <div class="card">
+  <div class="head">
+   <div class="dev-ico"><svg class="i" style="width:22px;height:22px"><use href="#i-device"/></svg></div>
+   <div style="flex:1;min-width:0">
+    <div style="font-size:15px;font-weight:600" id="dev-name">Recherche de la Kindle…</div>
+    <div style="font-size:12px" id="dev-state"></div>
+   </div>
+   <div style="width:190px" id="space-box" hidden>
+    <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text2);margin-bottom:4px"><span>Espace utilisé</span><span id="space-txt"></span></div>
+    <div class="bar"><div id="space-bar"></div></div>
+   </div>
+   <button id="btn-eject" onclick="kmEject()" hidden><svg class="i"><use href="#i-eject"/></svg> Éjecter</button>
+  </div>
+
+  <div id="off" class="off" hidden>
+   <svg class="i" style="width:36px;height:36px"><use href="#i-device"/></svg>
+   <div style="font-size:15px;margin-top:8px;color:var(--text)">Branche ta Kindle avec le câble USB</div>
+   <div style="font-size:13px">Elle apparaîtra ici automatiquement.</div>
+  </div>
+
+  <div id="main" hidden>
+   <div class="chips">
+    <button class="chip on" data-v="books" onclick="kmView('books')">Livres <span id="c-books"></span></button>
+    <button class="chip" data-v="dict" onclick="kmView('dict')">Dictionnaires <span id="c-dict"></span></button>
+    <button class="chip" data-v="clean" onclick="kmView('clean')">À nettoyer <span id="c-clean"></span></button>
+    <button class="chip" data-v="trash" onclick="kmView('trash')">Corbeille <span id="c-trash"></span></button>
+    <input id="q" placeholder="Rechercher un titre ou un auteur" oninput="render()" style="margin-left:auto;width:230px">
+   </div>
+   <div id="drop" class="drop" onclick="kmChoose()">
+    <svg class="i" style="vertical-align:-4px"><use href="#i-upload"/></svg> Glisse tes fichiers ici ou clique pour choisir
+    <div style="font-size:11px;color:var(--muted);margin-top:4px" id="formats">AZW3, MOBI, PDF, TXT</div>
+   </div>
+   <div class="hint" id="hint"></div>
+   <div id="actions" style="padding:0 16px 8px"></div>
+   <div id="list"></div>
+  </div>
+  <div id="toast" class="toast"></div>
+  <div style="height:8px"></div>
+ </div>
+</div>
+
+<script>
+const COLORS=[['#EEEDFE','#3C3489'],['#E1F5EE','#085041'],['#FAECE7','#712B13'],['#FBEAF0','#72243E'],['#E6F1FB','#0C447C'],['#FAEEDA','#633806']];
+const HINTS={books:"Supprimer un livre retire aussi sa position de lecture et ses notes. Tout part dans la corbeille sur ton PC.",
+ dict:"Lecture seule : les dictionnaires sont protégés.",
+ clean:"Notes et positions de lecture dont le livre n'est plus sur la Kindle. Les nettoyer libère de la place.",
+ trash:"La corbeille est sur ton PC. Tu peux remettre chaque élément sur la Kindle."};
+let items=[],view='books',busy=false,connected=null,toastTimer=null;
+const api=()=>window.pywebview.api;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mo=b=>(b/1e6).toFixed(1).replace('.',',')+' Mo';
+const go=b=>(b/1e9).toFixed(1).replace('.',',');
+function hash(s){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)}
+function initials(t){return t.split(/\s+/).filter(w=>/[\p{L}\p{N}]/u.test(w[0]||'')).slice(0,2).map(w=>w[0]).join('').toUpperCase()}
+const icon=(n,extra='')=>`<svg class="i" ${extra}><use href="#i-${n}"/></svg>`;
+
+function toast(msg,{error=false,undo=null,sticky=false}={}){
+ const t=$('toast');clearTimeout(toastTimer);
+ t.className='toast'+(error?' err':'');t.style.display='flex';
+ t.innerHTML=`<span style="flex:1">${esc(msg)}</span>`+(undo?`<button id="undo-btn">${icon('undo')} Annuler</button>`:'');
+ if(undo)$('undo-btn').onclick=()=>kmRestore(undo,true);
+ if(!sticky)toastTimer=setTimeout(()=>t.style.display='none',error?12000:8000);
+}
+
+async function refreshStatus(){
+ let s;try{s=await api().status()}catch(e){return}
+ if(!s.ok)return;
+ if(s.calibre)$('formats').textContent='EPUB (converti automatiquement), AZW3, MOBI, PDF, TXT';
+ if(!s.connected){
+  if(connected!==false){$('dev-name').textContent='Aucune Kindle branchée';$('dev-state').innerHTML='';$('off').hidden=false;$('main').hidden=true;$('space-box').hidden=true;$('btn-eject').hidden=true}
+  connected=false;return;
+ }
+ $('dev-name').textContent=s.model;
+ $('dev-state').innerHTML=`<span style="color:var(--ok)">Connectée sur ${esc(s.drive)}</span> <span style="color:var(--muted)">· ${esc(s.firmware.split(' (')[0])}</span>`;
+ const sp=s.space;$('space-txt').textContent=`${go(sp.used)} / ${go(sp.total)} Go`;$('space-bar').style.width=Math.round(sp.used/sp.total*100)+'%';
+ $('space-box').hidden=false;$('btn-eject').hidden=false;$('off').hidden=true;$('main').hidden=false;
+ if(connected!==true){connected=true;await loadItems()}
+}
+async function loadItems(){const r=await api().list_items();if(r.ok){items=r.items;render()}else toast(r.error,{error:true})}
+
+function kmView(v){view=v;document.querySelectorAll('.chip').forEach(b=>b.classList.toggle('on',b.dataset.v===v));render()}
+function render(){
+ const q=$('q').value.toLowerCase();
+ for(const k of ['books','dict','clean','trash']){const n=items.filter(i=>i.category===k).length;$('c-'+k).textContent=n?`(${n})`:''}
+ $('hint').textContent=HINTS[view];$('drop').hidden=view!=='books';
+ const list=items.filter(i=>i.category===view&&(i.title+' '+i.author).toLowerCase().includes(q))
+  .sort((a,b)=>view==='trash'?0:a.title.localeCompare(b.title,'fr'));
+ let act='';
+ if(view==='clean'&&list.length)act=`<button onclick="kmCleanAll()">${icon('sparkles')} Tout nettoyer</button>`;
+ if(view==='trash'&&list.length)act=`<button onclick="kmEmptyTrash()">${icon('trash')} Vider la corbeille</button>`;
+ $('actions').innerHTML=act;$('actions').hidden=!act;
+ if(!list.length){$('list').innerHTML=`<div class="empty">${view==='trash'?'La corbeille est vide.':view==='clean'?'Rien à nettoyer, tout est en ordre.':q?'Aucun résultat.':'Aucun livre pour l\'instant.'}</div>`;return}
+ $('list').innerHTML=list.map(i=>{
+  const c=COLORS[hash(i.title)%COLORS.length];
+  const cover=i.fmt==='SDR'?icon('notes'):esc(initials(i.title)||'?');
+  const action=view==='dict'?`<span title="Protégé" style="padding:6px;color:var(--muted)">${icon('lock')}</span>`
+   :view==='trash'?`<button class="ico" title="Remettre sur la Kindle" onclick="kmRestore('${esc(i.id)}')">${icon('undo')}</button>`
+   :`<button class="ico" title="Mettre à la corbeille" onclick="kmDelete(this)" data-id="${esc(i.id)}">${icon('trash')}</button>`;
+  return `<div class="row"><div class="cover" style="background:${c[0]};color:${c[1]}">${cover}</div>
+   <div style="flex:1;min-width:0"><div class="t" title="${esc(i.title)}">${esc(i.title)}</div><div class="a">${esc(i.author||'Auteur inconnu')}</div></div>
+   ${i.sample?'<span class="badge">Extrait</span>':''}
+   ${i.has_sdr&&i.fmt!=='SDR'?`<span class="badge" title="Contient la position de lecture et éventuellement des notes">${icon('bookmark','style="width:12px;height:12px;vertical-align:-2px"')} suivi</span>`:''}
+   <span class="badge">${esc(i.fmt)}</span><span class="size">${mo(i.size)}</span>${action}</div>`}).join('');
+}
+
+async function run(label,fn){
+ if(busy){toast('Une opération est déjà en cours, patiente un instant.');return null}
+ busy=true;toast(label,{sticky:true});
+ try{return await fn()}finally{busy=false}
+}
+async function after(){await loadItems();await refreshStatus()}
+
+async function kmDelete(btn){
+ const r=await run('Mise à la corbeille…',()=>api().delete(btn.dataset.id));if(!r)return;
+ if(r.ok){toast(`« ${r.title} » déplacé dans la corbeille`+(r.has_sdr?' avec sa position de lecture et ses notes':''),{undo:r.trash_id})}else toast(r.error,{error:true});
+ await after();
+}
+async function kmRestore(id,isUndo){
+ const r=await run('Remise sur la Kindle…',()=>api().restore(id));if(!r)return;
+ r.ok?toast(isUndo?'Annulé : remis sur la Kindle':`« ${r.title} » remis sur la Kindle`):toast(r.error,{error:true});
+ await after();
+}
+async function kmCleanAll(){
+ const r=await run('Nettoyage…',()=>api().clean_all());if(!r)return;
+ r.ok?toast(`${r.count} dossier(s) déplacé(s) dans la corbeille`):toast(r.error,{error:true});
+ await after();
+}
+async function kmEmptyTrash(){
+ if(!confirm('Vider la corbeille ?\n\nLes éléments seront supprimés définitivement de ton PC. La Kindle n\'est pas touchée.'))return;
+ const r=await run('Vidage de la corbeille…',()=>api().empty_trash());if(!r)return;
+ r.ok?toast(`Corbeille vidée (${r.count} élément(s))`):toast(r.error,{error:true});
+ await after();
+}
+async function kmAdd(paths){
+ if(!paths||!paths.length)return;
+ const r=await run(`Copie de ${paths.length} fichier(s) : conversion si besoin, vérification, puis écriture…`,()=>api().add_files(paths));if(!r)return;
+ if(!r.ok)toast(r.error,{error:true});
+ else if(r.errors.length)toast((r.added.length?`${r.added.length} ajouté(s). `:'')+r.errors.join(' · '),{error:true});
+ else toast(r.added.length===1?`« ${r.added[0]} » est sur ta Kindle`:`${r.added.length} livres ajoutés`);
+ kmView('books');await after();
+}
+async function kmChoose(){const r=await api().choose_files();if(r.ok)kmAdd(r.paths)}
+function kmDropped(paths){$('drop').classList.remove('over');if(connected)kmAdd(paths)}
+async function kmEject(){
+ const r=await run('Éjection…',()=>api().eject());if(!r)return;
+ if(r.ok){toast('Kindle éjectée. Tu peux la débrancher.');await refreshStatus()}else toast(r.error,{error:true});
+}
+document.addEventListener('dragenter',()=>$('drop').classList.add('over'));
+document.addEventListener('dragleave',e=>{if(!e.relatedTarget)$('drop').classList.remove('over')});
+document.addEventListener('drop',()=>$('drop').classList.remove('over'));
+window.addEventListener('pywebviewready',()=>{refreshStatus();setInterval(()=>{if(!busy)refreshStatus()},2000)});
+</script>
+</body>
+</html>
