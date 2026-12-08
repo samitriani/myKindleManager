@@ -189,6 +189,25 @@ def test_restore_refuses_to_overwrite(kindle, trash):
     assert (kindle / "documents" / "clean code.pdf").read_bytes() == b"autre version"
 
 
+def test_trash_handles_paths_longer_than_260_chars(kindle, trash):
+    """Cas réel « La Méthode Running Lean » : des fichiers .sdr aux noms très longs."""
+    stem = "La Méthode Running Lean_ Comment transformer votre idée en succès_B00L2A0BBK"
+    docs = kindle / "documents"
+    (docs / (stem + ".kfx")).write_bytes(b"K" * 100)
+    sdr = docs / (stem + ".sdr")
+    sdr.mkdir()
+    inner = operations._io(sdr / (stem + "c6d05308b17e26c82e4d9995370dc350" + "x" * 60 + ".yjr"))
+    inner.write_bytes(b"P" * 10)
+    assert len(str(trash / "20261208-000000-abcdef" / "files" / sdr.name / inner.name)) > 260
+
+    before = tree_digest(operations._io(kindle))
+    res = operations.move_to_trash(str(kindle), stem + ".kfx", trash)
+    assert not (docs / (stem + ".kfx")).exists() and not sdr.exists()
+    operations.restore(str(kindle), res["trash_id"], trash)
+    assert tree_digest(operations._io(kindle)) == before
+    assert operations.empty_trash(trash) == 0
+
+
 def test_failed_trash_copy_keeps_book_on_kindle(kindle, trash, monkeypatch):
     def boom(*_):
         raise OSError("disque plein")

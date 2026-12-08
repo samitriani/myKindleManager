@@ -5,6 +5,7 @@ from __future__ import annotations
 import functools
 import time
 import traceback
+from pathlib import Path
 
 from . import convert, device, library, operations
 from .safety import SafetyError
@@ -18,7 +19,8 @@ def _safe(fn):
         except (operations.OperationError, SafetyError) as e:
             return {"ok": False, "error": str(e)}
         except OSError as e:
-            return {"ok": False, "error": f"Erreur d'accès au fichier : {e.strerror or e}"}
+            name = f" « {Path(str(e.filename)).name} »" if e.filename else ""
+            return {"ok": False, "error": f"Erreur d'accès au fichier{name} : {e.strerror or e}"}
         except Exception as e:  # dernier filet : jamais de plantage silencieux
             traceback.print_exc()
             return {"ok": False, "error": f"Erreur inattendue : {e}"}

@@ -37,7 +37,21 @@ def default_trash_dir() -> Path:
 
 # ---------- copies sûres ----------
 
+def _io(p: str | os.PathLike) -> Path:
+    r"""Chemin Windows « long » (préfixe \\?\) pour dépasser la limite de 260 caractères.
+
+    Les .sdr Amazon contiennent des fichiers aux noms très longs : une fois rangés
+    dans la corbeille, leur chemin complet dépasse facilement 260 caractères.
+    """
+    s = str(p)
+    if os.name != "nt" or s.startswith("\\\\?\\"):
+        return Path(s)
+    s = os.path.abspath(s)
+    return Path("\\\\?\\UNC\\" + s[2:] if s.startswith("\\\\") else "\\\\?\\" + s)
+
+
 def _copy_file_synced(src: Path, dst: Path) -> None:
+    src, dst = _io(src), _io(dst)
     with open(src, "rb") as fi, open(dst, "wb") as fo:
         while True:
             buf = fi.read(CHUNK)
@@ -52,6 +66,7 @@ def _copy_file_synced(src: Path, dst: Path) -> None:
 
 
 def _copy_tree_synced(src: Path, dst: Path) -> None:
+    src, dst = _io(src), _io(dst)
     if src.is_file():
         _copy_file_synced(src, dst)
         return
@@ -61,10 +76,11 @@ def _copy_tree_synced(src: Path, dst: Path) -> None:
 
 
 def _tree_size(p: Path) -> int:
-    return library._size(p)
+    return library._size(_io(p))
 
 
 def _remove(p: Path) -> None:
+    p = _io(p)
     if p.is_dir():
         shutil.rmtree(p)
     elif p.exists():
@@ -135,7 +151,7 @@ def move_to_trash(root: str, item_id: str, trash_dir: Path | None = None) -> dic
         files_dir.mkdir(parents=True)
         try:
             for rel, src in zip(item.paths, sources):
-                dst = files_dir / rel
+                dst = _io(files_dir / rel)
                 dst.parent.mkdir(parents=True, exist_ok=True)
                 _copy_tree_synced(src, dst)
                 if _tree_size(dst) != _tree_size(src):
@@ -143,7 +159,7 @@ def move_to_trash(root: str, item_id: str, trash_dir: Path | None = None) -> dic
             manifest = {**item.to_dict(), "paths": item.paths, "deleted_at": datetime.now().isoformat(timespec="seconds")}
             (entry / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
         except BaseException:
-            shutil.rmtree(entry, ignore_errors=True)
+            shutil.rmtree(_io(entry), ignore_errors=True)
             raise
         # La copie est vérifiée : on peut retirer de la Kindle.
         for src in sources:
@@ -197,7 +213,7 @@ def restore(root: str, trash_id: str, trash_dir: Path | None = None) -> dict:
             for t in placed:  # on ne laisse pas un livre à moitié restauré
                 _remove(t)
             raise
-        shutil.rmtree(entry)
+        shutil.rmtree(_io(entry))
     return {"title": m.get("title", "")}
 
 
@@ -207,6 +223,6 @@ def empty_trash(trash_dir: Path | None = None) -> int:
     n = 0
     if trash_dir.is_dir():
         for entry in trash_dir.iterdir():
-            shutil.rmtree(entry, ignore_errors=True)
+            shutil.rmtree(_io(entry), ignore_errors=True)
             n += 1
     return n
